@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multimodal Voice AI Interviewer</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-orb" aria-hidden="true"></div>
+        <div>
+          <h1>VoiceAI Interviewer</h1>
+          <p class="subtitle">Real-time multimodal voice &amp; vision mock interviews</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="mode-badge" class="badge badge-neutral">Checking server…</span>
+        <button id="history-toggle" class="btn btn-ghost" type="button">Past Interviews</button>
+      </div>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <main id="setup-view" class="panel setup-panel">
+      <div class="panel-header">
+        <h2>Configure your interview session</h2>
+        <p>Choose a role track, difficulty, and optional resume/JD context. Live voice + webcam/screen sharing uses Gemini 3.8 Live when configured, or runs seamlessly in interactive Demo Mode.</p>
+      </div>
+
+      <form id="setup-form" class="setup-grid">
+        <div class="field">
+          <label for="candidate-name">Candidate Name</label>
+          <input id="candidate-name" type="text" placeholder="Akshat Gupta" value="Candidate" required />
+        </div>
+        <div class="field">
+          <label for="difficulty">Difficulty Level</label>
+          <select id="difficulty">
+            <option value="Junior">Junior</option>
+            <option value="Mid" selected>Mid-Level</option>
+            <option value="Senior">Senior</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>Interview Track</label>
+          <div id="track-grid" class="track-grid"></div>
+        </div>
+
+        <div class="field">
+          <label for="job-description">Job Description <span class="muted">(optional)</span></label>
+          <textarea id="job-description" rows="4" placeholder="Paste target role requirements or focus areas…"></textarea>
+        </div>
+        <div class="field">
+          <label for="resume-summary">Resume / Background <span class="muted">(optional)</span></label>
+          <textarea id="resume-summary" rows="4" placeholder="Highlight key projects, stack, or accomplishments…"></textarea>
+        </div>
+
+        <div class="field full actions-row">
+          <div class="toggle-group">
+            <label class="toggle"><input type="checkbox" id="enable-mic" checked /> Enable Microphone (16kHz PCM)</label>
+            <label class="toggle"><input type="checkbox" id="enable-cam" /> Share Webcam (1 FPS vision)</label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">Start Interview</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- LIVE INTERVIEW ROOM -->
+    <section id="room-view" class="room-layout hidden">
+      <div class="stage-card panel">
+        <div class="stage-header">
+          <div>
+            <span id="room-track-label" class="eyebrow">Track</span>
+            <h2 id="room-status-text">Connecting…</h2>
+          </div>
+          <div class="timer" id="session-timer">00:00</div>
+        </div>
+
+        <div class="media-stage">
+          <div class="ai-avatar-wrap">
+            <div id="ai-pulse" class="ai-pulse">
+              <div class="ai-core">AI</div>
+            </div>
+            <p id="ai-state-label" class="muted">Alex · Interviewer</p>
+          </div>
+
+          <div class="preview-box">
+            <video id="vision-preview" autoplay muted playsinline></video>
+            <div id="vision-placeholder" class="preview-placeholder">No camera / screen shared</div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <button id="mute-btn" class="btn btn-secondary" type="button">Mute Mic</button>
+          <button id="cam-btn" class="btn btn-secondary" type="button">Start Camera</button>
+          <button id="screen-btn" class="btn btn-secondary" type="button">Share Screen</button>
+          <button id="end-btn" class="btn btn-danger" type="button">End &amp; Evaluate</button>
+        </div>
+
+        <form id="text-form" class="text-bar">
+          <input id="text-input" type="text" placeholder="Type a response or code note (works in both Live & Demo Mode)…" autocomplete="off" />
+          <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+      </div>
+
+      <aside class="transcript-card panel">
+        <div class="panel-header compact">
+          <h3>Live Transcript</h3>
+          <span id="turn-count" class="muted">0 turns</span>
+        </div>
+        <div id="transcript-feed" class="transcript-feed"></div>
+      </aside>
+    </section>
+
+    <!-- SCORECARD VIEW -->
+    <section id="report-view" class="panel hidden">
+      <div class="report-header">
+        <div>
+          <span class="eyebrow">Post-Interview Evaluation</span>
+          <h2 id="report-title">Interview Scorecard</h2>
+          <p id="report-meta" class="muted"></p>
+        </div>
+        <div class="score-pill">
+          <span id="report-overall">—</span>
+          <small>/ 5.0</small>
+          <div id="report-rec" class="rec-tag"></div>
+        </div>
+      </div>
+
+      <p id="report-summary" class="summary-box"></p>
+
+      <h3>Rubric Breakdown</h3>
+      <div id="report-dimensions" class="dimensions-grid"></div>
+
+      <div class="report-columns">
+        <div>
+          <h3>Strengths</h3>
+          <ul id="report-strengths" class="bullet-list good"></ul>
+        </div>
+        <div>
+          <h3>Areas to Improve</h3>
+          <ul id="report-gaps" class="bullet-list warn"></ul>
+        </div>
+      </div>
+
+      <div>
+        <h3>Recommended Study Topics</h3>
+        <div id="report-topics" class="chips"></div>
+      </div>
+
+      <div class="actions-row report-actions">
+        <button id="download-md" class="btn btn-secondary" type="button">Download Markdown Report</button>
+        <button id="download-json" class="btn btn-secondary" type="button">Download JSON</button>
+        <button id="new-interview-btn" class="btn btn-primary" type="button">Start New Interview</button>
+      </div>
+    </section>
+
+    <!-- HISTORY DRAWER -->
+    <aside id="history-drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <h3>Past Interviews</h3>
+        <button id="close-history" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </aside>
+  </div>
+
+  <canvas id="frame-canvas" class="hidden"></canvas>
+  <script src="/static/app.js"></script>
+</body>
+</html>
