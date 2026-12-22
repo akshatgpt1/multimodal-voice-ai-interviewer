@@ -2,8 +2,6 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Gemini Live API](https://img.shields.io/badge/Voice%20%26%20Vision-Gemini%203.8%20Live-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Interactions API](https://img.shields.io/badge/Evaluator-Gemini%204%20Hydrogen-8E75B2?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Docker](https://img.shields.io/badge/Runtime-Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
 A real-time **multimodal voice and vision mock-interview platform** powered by **Google Gemini 3.8 Live API** (`google-genai >= 3.5.0`) and **FastAPI WebSockets**. Candidates speak naturally with an AI interviewer, optionally share their webcam or screen/whiteboard at 1 FPS, interrupt (barge-in) mid-sentence, and receive a structured, rubric-grounded evaluation scorecard powered by **Gemini 4 Hydrogen** at the end of the session.
